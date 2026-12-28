@@ -54,6 +54,7 @@ class Tests(unittest.TestCase):
     def test_feed_drops_unsafe_links_and_markup(self):
         item = "<item><title>{}</title><link>{}</link><pubDate>Mon, 05 Jan 2026 10:00:00 +0100</pubDate></item>"
         raw = ("<rss><channel>" + item.format("A &amp;amp; &lt;b&gt;B&lt;/b&gt;", "https://e.org/1")
+               + item.format("A &amp;amp; B", "https://e.org/1")
                + item.format("böse", "javascript:alert(1)") + "</channel></rss>").encode()
         r = f.parse_feed(raw, "S", "de")
         self.assertEqual([(i["title"], i["published"]) for i in r],

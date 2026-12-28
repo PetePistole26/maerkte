@@ -186,8 +186,9 @@ def parse_feed(raw, source, lang):
                           "lang": lang, "published": iso(when)})
     if not items:
         raise ValueError("keine Einträge")
-    items.sort(key=lambda i: i["published"], reverse=True)
-    return items[:MAX_NEWS_PER_FEED]
+    items.sort(key=lambda i: i["published"])
+    unique = {i["title"]: i for i in items}  # Feeds enthalten teils Dubletten; neueste zählt
+    return sorted(unique.values(), key=lambda i: i["published"], reverse=True)[:MAX_NEWS_PER_FEED]
 
 
 # --- Ablauf ---
