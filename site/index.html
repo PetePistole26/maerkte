@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Märkte und Wirtschaft</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Märkte und Wirtschaft</h1>
+  <p id="status" role="status">Daten werden geladen …</p>
+</header>
+<main>
+  <section id="charts" aria-label="Kurse der letzten 6 Monate"></section>
+  <section id="news" aria-labelledby="news-h">
+    <div class="news-head">
+      <h2 id="news-h">Wirtschaftsnachrichten</h2>
+      <div id="lang" role="group" aria-label="Sprache der Nachrichten">
+        <button type="button" data-lang="" aria-pressed="true">Alle</button>
+        <button type="button" data-lang="de" aria-pressed="false">Deutsch</button>
+        <button type="button" data-lang="en" aria-pressed="false">Englisch</button>
+      </div>
+    </div>
+    <p id="news-note" hidden></p>
+    <ul id="news-list"></ul>
+  </section>
+</main>
+<footer>
+  <p>Öl und Gold sind Terminkontrakte in US-Dollar, umgerechnet mit dem EUR/USD-Kurs des jeweiligen Tages. Beim Wechsel auf den nächsten Kontrakt kann der Chart springen, die Prozentangabe ist davon bereinigt. Die Kurse können verzögert sein und sind keine Anlageberatung.</p>
+</footer>
+<noscript>Diese Seite benötigt JavaScript.</noscript>
+<script src="app.js"></script>
+</body>
+</html>

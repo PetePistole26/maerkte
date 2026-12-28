@@ -1,0 +1,58 @@
+name: Daten holen und Seite veröffentlichen
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m unittest discover tests
+      - id: pages
+        uses: actions/configure-pages@v6
+      - id: fetch
+        continue-on-error: true
+        env:
+          PREVIOUS_URL: ${{ steps.pages.outputs.base_url }}
+        run: python3 scripts/fetch_data.py
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+      # Einmal täglich sichern. Hält auch den Zeitplan aktiv: GitHub schaltet ihn
+      # in öffentlichen Repositories nach 60 Tagen ohne Aktivität ab.
+      - name: Datenstand sichern
+        if: steps.fetch.outcome == 'success'
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt 72000 ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -f site/data
+            git commit -m "Datenstand sichern"
+            git push
+          fi
+      - name: Totalausfall melden
+        if: steps.fetch.outcome == 'failure'
+        run: |
+          echo "::error::Keine einzige Datenquelle war erreichbar."
+          exit 1
